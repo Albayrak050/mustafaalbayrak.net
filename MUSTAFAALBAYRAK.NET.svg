@@ -1,0 +1,14 @@
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>mustafaalbayrak.net</title>
+  
+  <rect width="512" height="512" fill="#FFFFFF" />
+  
+  
+  <path fill="#000000" d="M32 150 H66 L142 308 L218 150 H252 V368 H228 V186 L150 346 H134 L56 186 V368 H32 Z" />
+  
+  
+  <path fill="#CFA629" d="M368 150 H396 L484 368 H456 L432 306 H332 L308 368 H280 L368 150 Z M382 180 L341 284 H423 L382 180 Z" />
+  
+  
+  <text x="256" y="422" font-family="Arial, Helvetica, sans-serif" font-size="40" fill="#CFA629" text-anchor="middle" letter-spacing="0.5">mustafaalbayrak.net</text>
+</svg>
