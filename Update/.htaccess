@@ -1,0 +1,8 @@
+# Klasördeki dosyaların tarayıcıda listelenmesini açar
+Options +Indexes
+
+# Dizin listeleme görünümünü biraz daha okunaklı yapar
+IndexOptions FancyIndexing VersionSort NameWidth=*
+
+# Zip dosyalarının doğrudan indirilmesini garanti eder
+AddType application/zip .zip
