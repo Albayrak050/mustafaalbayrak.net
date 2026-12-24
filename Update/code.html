@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Update Dizini</title>
+</head>
+<body>
+  <h1>Update Dizini</h1>
+  <ul id="file-list"></ul>
+
+  <script>
+    fetch('files.json')
+      .then((res) => res.ok ? res.json() : [])
+      .then((files) => {
+        const list = document.getElementById('file-list');
+        for (const name of files) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = encodeURIComponent(name);
+          a.textContent = name;
+          li.appendChild(a);
+          list.appendChild(li);
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
