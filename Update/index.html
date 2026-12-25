@@ -6,23 +6,80 @@
 </head>
 <body>
   <h1>Update Dizini</h1>
+  <p id="status">Yükleniyor...</p>
   <ul id="file-list"></ul>
 
   <script>
-    fetch('files.json')
-      .then((res) => res.ok ? res.json() : [])
-      .then((files) => {
-        const list = document.getElementById('file-list');
-        for (const name of files) {
-          const li = document.createElement('li');
-          const a = document.createElement('a');
-          a.href = encodeURIComponent(name);
-          a.textContent = name;
-          li.appendChild(a);
-          list.appendChild(li);
+    const GITHUB_OWNER = 'KULLANICI_ADI';
+    const GITHUB_REPO = 'REPO_ADI';
+    const GITHUB_BRANCH = 'main';
+    // Bu HTML dosyasının repodaki dizini (kök için '', alt klasör için 'updates')
+    const REPO_DIR = 'updates';
+
+    const list = document.getElementById('file-list');
+    const statusEl = document.getElementById('status');
+
+    function encodePath(path) {
+      return path.split('/').map(encodeURIComponent).join('/');
+    }
+
+    function renderItems(items) {
+      list.innerHTML = '';
+      for (const item of items) {
+        const name = typeof item === 'string' ? item : item.name;
+        const href = typeof item === 'string' ? encodePath(item) : item.url;
+
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = href;
+        a.textContent = name;
+        li.appendChild(a);
+        list.appendChild(li);
+      }
+      statusEl.textContent = items.length ? '' : 'Dosya bulunamadı.';
+    }
+
+    async function loadFromJson() {
+      const res = await fetch('./files.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`files.json HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('files.json dizi olmalı');
+      return data;
+    }
+
+    async function loadFromGitHubApi() {
+      const apiPath = REPO_DIR ? `/${encodePath(REPO_DIR)}` : '';
+      const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents${apiPath}?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Beklenmeyen API yanıtı');
+
+      return data
+        .filter((entry) => entry.name !== 'index.html' && entry.name !== 'files.json')
+        .map((entry) => ({
+          name: entry.type === 'dir' ? `${entry.name}/` : entry.name,
+          url: entry.html_url
+        }));
+    }
+
+    (async () => {
+      try {
+        const files = await loadFromJson();
+        renderItems(files);
+      } catch (jsonErr) {
+        if (GITHUB_OWNER === 'KULLANICI_ADI') {
+          statusEl.textContent = `files.json okunamadı (${jsonErr.message}).`;
+          return;
         }
-      })
-      .catch(() => {});
+        try {
+          const apiItems = await loadFromGitHubApi();
+          renderItems(apiItems);
+        } catch (apiErr) {
+          statusEl.textContent = `Liste alınamadı: ${jsonErr.message} / ${apiErr.message}`;
+        }
+      }
+    })();
   </script>
 </body>
 </html>
